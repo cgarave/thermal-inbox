@@ -1,8 +1,8 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
 import readline from 'node:readline';
-import type { ReceiptMessage } from '../lib/types';
-import { printReceipt, type PrinterOptions } from './printer';
+import type { ReceiptMessage } from '../lib/types.js';
+import { checkMacBluetoothPrinter, printReceipt, type PrinterOptions } from './printer.js';
 
 const apiBaseUrl = (process.env.API_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 const agentSecret = process.env.AGENT_SECRET?.trim() || '';
@@ -118,6 +118,15 @@ async function main(): Promise<void> {
     log(`Keys:    [p] pause/resume  |  [t] test print  |  [q] quit`);
   }
 
+  if (!printerOptions.dryRun && process.platform === 'darwin' && process.env.PRINTER_TRANSPORT !== 'serial') {
+    try {
+      const check = await checkMacBluetoothPrinter(printerOptions.portPath);
+      log(`Bluetooth: ${check}`);
+    } catch (err) {
+      log(`Bluetooth check warning: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
   setupKeyboardControls();
 
   while (!shuttingDown) {
@@ -149,7 +158,9 @@ async function main(): Promise<void> {
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      log(`Poll error: ${message}`);
+      const cause =
+        err instanceof Error && err.cause instanceof Error ? ` (${err.cause.message})` : '';
+      log(`Poll error: ${message}${cause} — is the server at ${apiBaseUrl} running?`);
     }
 
     await sleep(pollIntervalMs);

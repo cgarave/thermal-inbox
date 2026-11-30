@@ -3,11 +3,11 @@ import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import ackHandler from '../api/agent/ack';
-import pollHandler from '../api/agent/poll';
-import configHandler from '../api/config';
-import messageStatusHandler from '../api/message-status';
-import messagesHandler from '../api/messages';
+import ackHandler from '../api/agent/ack.js';
+import pollHandler from '../api/agent/poll.js';
+import configHandler from '../api/config.js';
+import messageStatusHandler from '../api/message-status.js';
+import messagesHandler from '../api/messages.js';
 
 const PORT = Number(process.env.PORT || '3000');
 const PUBLIC_DIR = path.resolve(process.cwd(), 'public');

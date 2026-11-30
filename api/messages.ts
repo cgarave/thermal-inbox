@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getClientIp, readJsonBody, sendJson } from '../lib/http';
-import { MAX_MESSAGE_LENGTH, MAX_NAME_LENGTH } from '../lib/receipt';
-import { getStore } from '../lib/store';
-import type { ReceiptMessage } from '../lib/types';
+import { getClientIp, readJsonBody, sendJson } from '../lib/http.js';
+import { MAX_MESSAGE_LENGTH, MAX_NAME_LENGTH } from '../lib/receipt.js';
+import { getStore } from '../lib/store.js';
+import type { ReceiptMessage } from '../lib/types.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'POST') {

@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import ackHandler from '../api/agent/ack';
-import pollHandler from '../api/agent/poll';
-import configHandler from '../api/config';
-import messageStatusHandler from '../api/message-status';
-import messagesHandler from '../api/messages';
+import ackHandler from '../api/agent/ack.js';
+import pollHandler from '../api/agent/poll.js';
+import configHandler from '../api/config.js';
+import messageStatusHandler from '../api/message-status.js';
+import messagesHandler from '../api/messages.js';
 
 const LOCAL_DB = path.resolve(process.cwd(), '.local-queue.json');
 

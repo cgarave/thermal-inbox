@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Redis } from '@upstash/redis';
-import type { AgentStatus, ReceiptMessage } from './types';
+import type { AgentStatus, ReceiptMessage } from './types.js';
 
 const QUEUE_KEY = 'ambrocia:queue';
 const MSG_KEY_PREFIX = 'ambrocia:msg:';

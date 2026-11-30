@@ -1,8 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { sendJson } from '../lib/http';
-import { MAX_MESSAGE_LENGTH, MAX_NAME_LENGTH, RECEIPT_COLUMNS } from '../lib/receipt';
-import { getStore } from '../lib/store';
-import type { PublicConfig } from '../lib/types';
+import { sendJson } from '../lib/http.js';
+import { MAX_MESSAGE_LENGTH, MAX_NAME_LENGTH, RECEIPT_COLUMNS } from '../lib/receipt.js';
+import { getStore } from '../lib/store.js';
+import type { PublicConfig } from '../lib/types.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'GET') {
@@ -24,6 +24,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     sendJson(res, 200, payload);
   } catch (err) {
     console.error('GET /api/config error:', err);
-    sendJson(res, 500, { error: 'Server configuration error' });
+    const message = err instanceof Error ? err.message : 'Server configuration error';
+    sendJson(res, 500, { error: message });
   }
 }

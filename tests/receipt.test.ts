@@ -5,8 +5,8 @@ import {
   RECEIPT_COLUMNS,
   sanitizeForThermal,
   wrapText,
-} from '../lib/receipt';
-import type { ReceiptMessage } from '../lib/types';
+} from '../lib/receipt.js';
+import type { ReceiptMessage } from '../lib/types.js';
 
 describe('sanitizeForThermal', () => {
   it('strips ESC/GS control sequences while keeping safe ASCII and newlines', () => {

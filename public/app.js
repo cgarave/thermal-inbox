@@ -159,8 +159,20 @@ function showFeedback(kind, text) {
 async function fetchConfig() {
   try {
     const res = await fetch('/api/config', { cache: 'no-store' });
-    if (!res.ok) return;
-    const data = await res.json();
+    let data = null;
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+
+    if (!res.ok || !data) {
+      statusPillEl.classList.remove('status-online', 'status-paused', 'status-offline');
+      statusPillEl.classList.add('status-offline');
+      statusTextEl.textContent = data?.error || `Server error (${res.status})`;
+      return;
+    }
+
     state.recipientName = data.recipientName || 'Rav';
     state.maxMessageLength = data.maxMessageLength || 500;
     state.maxNameLength = data.maxNameLength || 40;
@@ -174,7 +186,9 @@ async function fetchConfig() {
     renderPrinterStatus();
     renderPreview();
   } catch {
-    // Keep defaults on transient network error
+    statusPillEl.classList.remove('status-online', 'status-paused', 'status-offline');
+    statusPillEl.classList.add('status-offline');
+    statusTextEl.textContent = 'Cannot reach server';
   }
 }
 
@@ -243,9 +257,15 @@ formEl.addEventListener('submit', async (event) => {
       body: JSON.stringify({ message, name: name || undefined }),
     });
 
-    const data = await res.json();
-    if (!res.ok) {
-      showFeedback('error', data.error || 'Could not send receipt.');
+    let data = null;
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+
+    if (!res.ok || !data) {
+      showFeedback('error', data?.error || `Server error (${res.status}) — check Vercel logs & env vars.`);
       return;
     }
 

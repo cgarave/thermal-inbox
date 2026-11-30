@@ -1,4 +1,4 @@
-import type { ReceiptMessage } from './types';
+import type { ReceiptMessage } from './types.js';
 
 export const RECEIPT_COLUMNS = 32;
 export const MAX_MESSAGE_LENGTH = 500;

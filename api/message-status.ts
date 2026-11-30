@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { sendJson } from '../lib/http';
-import { getStore } from '../lib/store';
+import { sendJson } from '../lib/http.js';
+import { getStore } from '../lib/store.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'GET') {
