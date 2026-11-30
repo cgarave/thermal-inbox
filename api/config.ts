@@ -1,0 +1,29 @@
+import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { sendJson } from '../lib/http';
+import { MAX_MESSAGE_LENGTH, MAX_NAME_LENGTH, RECEIPT_COLUMNS } from '../lib/receipt';
+import { getStore } from '../lib/store';
+import type { PublicConfig } from '../lib/types';
+
+export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
+  if (req.method !== 'GET') {
+    sendJson(res, 405, { error: 'Method not allowed' });
+    return;
+  }
+
+  try {
+    const store = getStore();
+    const agentStatus = await store.getAgentStatus();
+    const payload: PublicConfig = {
+      recipientName: process.env.RECIPIENT_NAME?.trim() || 'Rav',
+      maxMessageLength: MAX_MESSAGE_LENGTH,
+      maxNameLength: MAX_NAME_LENGTH,
+      columns: RECEIPT_COLUMNS,
+      printerOnline: agentStatus.online,
+      printerPaused: agentStatus.paused,
+    };
+    sendJson(res, 200, payload);
+  } catch (err) {
+    console.error('GET /api/config error:', err);
+    sendJson(res, 500, { error: 'Server configuration error' });
+  }
+}

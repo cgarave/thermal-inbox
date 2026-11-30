@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anonymous Thermal Receipt</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-kicker">58MM THERMAL INBOX</span>
+          <h1 id="page-title">Send an anonymous note</h1>
+        </div>
+        <div id="printer-status" class="status-pill status-offline" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Checking printer...</span>
+        </div>
+      </header>
+
+      <section class="workspace" aria-label="Compose and preview receipt">
+        <form id="receipt-form" class="composer" novalidate>
+          <div class="field">
+            <div class="field-head">
+              <label for="message-input">Message</label>
+              <span id="char-count" class="counter">0 / 500</span>
+            </div>
+            <textarea
+              id="message-input"
+              name="message"
+              rows="6"
+              maxlength="500"
+              placeholder="Write something kind, weird, honest, or funny..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="name-input">Name <span class="optional">(optional)</span></label>
+              <span id="name-count" class="counter">0 / 40</span>
+            </div>
+            <input
+              id="name-input"
+              name="name"
+              type="text"
+              maxlength="40"
+              autocomplete="off"
+              placeholder="Anonymous"
+            />
+          </div>
+
+          <div class="actions">
+            <button id="submit-btn" type="submit" class="btn-primary">
+              <span class="btn-label">Print Receipt</span>
+            </button>
+          </div>
+
+          <div id="feedback" class="feedback hidden" role="status" aria-live="polite"></div>
+        </form>
+
+        <aside class="preview-column" aria-label="Live 58mm thermal paper preview">
+          <div class="preview-label">LIVE 58MM PREVIEW (32 CHARS/LINE)</div>
+          <div class="paper-slot">
+            <div class="receipt-paper" id="receipt-paper">
+              <div class="serrated serrated-top" aria-hidden="true"></div>
+              <pre id="receipt-preview" class="receipt-pre"></pre>
+              <div class="serrated serrated-bottom" aria-hidden="true"></div>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
