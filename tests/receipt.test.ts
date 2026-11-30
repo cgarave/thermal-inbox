@@ -46,9 +46,10 @@ describe('formatReceipt & buildEscPosReceipt', () => {
   };
 
   it('formats 32-column receipt lines cleanly', () => {
-    const formatted = formatReceipt(sample, 'Rav');
-    expect(formatted.header).toBe('FOR: RAV');
+    const formatted = formatReceipt(sample, 'Rave');
+    expect(formatted.header).toBe('ANONYMOUS NOTE');
     expect(formatted.fromLines).toEqual(['From: Anonymous']);
+    expect(formatted.toLines).toEqual(['To: Rave']);
     expect(formatted.bodyLines).toEqual(['Have a great day!']);
     expect(formatted.footerLine).toBe('#12345678');
   });

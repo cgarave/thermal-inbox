@@ -117,13 +117,12 @@ function renderPreview() {
   const safeMessage =
     sanitizeForThermal(rawMessage, true).trim() || 'Your message will appear here...';
 
-  const header = `FOR: ${safeRecipient.toUpperCase()}`.slice(0, COLUMNS);
   const lines = [
     divider,
-    centerLine(header),
     centerLine('ANONYMOUS NOTE'),
     divider,
     ...wrapText(`From: ${safeName}`),
+    ...wrapText(`To: ${safeRecipient}`),
     `Sent: ${formatNow()}`.slice(0, COLUMNS),
     divider,
     ...wrapText(safeMessage),
@@ -215,7 +214,7 @@ function pollMessageStatus(id) {
           paperEl.classList.add('feeding');
           showFeedback(
             'printed',
-            `Printed on ${state.recipientName}'s thermal printer! (#${id.slice(0, 8)})`,
+            `Printed on ${state.recipientName}'s thermal printer!`,
           );
           return;
         }
@@ -287,7 +286,7 @@ formEl.addEventListener('submit', async (event) => {
     showFeedback('error', 'Network error — please try again.');
   } finally {
     submitBtnEl.disabled = false;
-    submitBtnEl.querySelector('.btn-label').textContent = 'Print Receipt';
+    submitBtnEl.querySelector('.btn-label').textContent = 'Send Message';
   }
 });
 

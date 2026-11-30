@@ -10,7 +10,6 @@
     <main class="shell">
       <header class="topbar">
         <div class="brand">
-          <span class="brand-kicker">58MM THERMAL INBOX</span>
           <h1 id="page-title">Send an anonymous note</h1>
         </div>
         <div id="printer-status" class="status-pill status-offline" role="status" aria-live="polite">
@@ -21,21 +20,6 @@
 
       <section class="workspace" aria-label="Compose and preview receipt">
         <form id="receipt-form" class="composer" novalidate>
-          <div class="field">
-            <div class="field-head">
-              <label for="message-input">Message</label>
-              <span id="char-count" class="counter">0 / 500</span>
-            </div>
-            <textarea
-              id="message-input"
-              name="message"
-              rows="6"
-              maxlength="500"
-              placeholder="Write something kind, weird, honest, or funny..."
-              required
-            ></textarea>
-          </div>
-
           <div class="field">
             <div class="field-head">
               <label for="name-input">Name <span class="optional">(optional)</span></label>
@@ -51,9 +35,24 @@
             />
           </div>
 
+          <div class="field">
+            <div class="field-head">
+              <label for="message-input">Message</label>
+              <span id="char-count" class="counter">0 / 500</span>
+            </div>
+            <textarea
+              id="message-input"
+              name="message"
+              rows="6"
+              maxlength="500"
+              placeholder="Write something kind, weird, honest, or funny..."
+              required
+            ></textarea>
+          </div>
+
           <div class="actions">
             <button id="submit-btn" type="submit" class="btn-primary">
-              <span class="btn-label">Print Receipt</span>
+              <span class="btn-label">Send Message</span>
             </button>
           </div>
 

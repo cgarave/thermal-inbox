@@ -109,8 +109,8 @@ export function centerLine(text: string, columns = RECEIPT_COLUMNS): string {
 
 export interface FormattedReceipt {
   header: string;
-  subHeader: string;
   fromLines: string[];
+  toLines: string[];
   timeLine: string;
   bodyLines: string[];
   footerLine: string;
@@ -125,10 +125,10 @@ export function formatReceipt(msg: ReceiptMessage, recipientName: string): Forma
   const safeName = sanitizeForThermal(msg.name, false).trim() || 'Anonymous';
   const safeMessage = sanitizeForThermal(msg.message, true).trim();
 
-  const header = `FOR: ${safeRecipient.toUpperCase()}`.slice(0, RECEIPT_COLUMNS);
-  const subHeader = 'ANONYMOUS NOTE';
+  const header = 'ANONYMOUS NOTE';
   const divider = '-'.repeat(RECEIPT_COLUMNS);
   const fromLines = wrapText(`From: ${safeName}`, RECEIPT_COLUMNS);
+  const toLines = wrapText(`To: ${safeRecipient}`, RECEIPT_COLUMNS);
   const timeLine = `Sent: ${formatTimestamp(msg.createdAt)}`.slice(0, RECEIPT_COLUMNS);
   const bodyLines = wrapText(safeMessage, RECEIPT_COLUMNS);
   const footerLine = `#${msg.id.slice(0, 8)}`;
@@ -136,9 +136,9 @@ export function formatReceipt(msg: ReceiptMessage, recipientName: string): Forma
   const previewLines = [
     divider,
     centerLine(header, RECEIPT_COLUMNS),
-    centerLine(subHeader, RECEIPT_COLUMNS),
     divider,
     ...fromLines,
+    ...toLines,
     timeLine,
     divider,
     ...bodyLines,
@@ -149,8 +149,8 @@ export function formatReceipt(msg: ReceiptMessage, recipientName: string): Forma
 
   return {
     header,
-    subHeader,
     fromLines,
+    toLines,
     timeLine,
     bodyLines,
     footerLine,
@@ -181,13 +181,15 @@ export function buildEscPosReceipt(
   pushBytes(ESC, 0x45, 0x01);
   pushText(divider);
   pushText(receipt.header);
-  pushText(receipt.subHeader);
   pushBytes(ESC, 0x45, 0x00);
 
   // Left alignment for metadata + message body
   pushBytes(ESC, 0x61, 0x00);
   pushText(divider);
   for (const line of receipt.fromLines) {
+    pushText(line);
+  }
+  for (const line of receipt.toLines) {
     pushText(line);
   }
   pushText(receipt.timeLine);
