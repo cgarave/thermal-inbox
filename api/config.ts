@@ -12,7 +12,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
 
   try {
     const store = getStore();
-    const agentStatus = await store.getAgentStatus();
+    const [agentStatus, queueCount] = await Promise.all([
+      store.getAgentStatus(),
+      store.getQueueCount(),
+    ]);
     const payload: PublicConfig = {
       recipientName: process.env.RECIPIENT_NAME?.trim() || 'Rav',
       maxMessageLength: MAX_MESSAGE_LENGTH,
@@ -20,6 +23,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       columns: RECEIPT_COLUMNS,
       printerOnline: agentStatus.online,
       printerPaused: agentStatus.paused,
+      queueCount,
     };
     sendJson(res, 200, payload);
   } catch (err) {

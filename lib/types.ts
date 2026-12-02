@@ -22,4 +22,5 @@ export interface PublicConfig {
   columns: number;
   printerOnline: boolean;
   printerPaused: boolean;
+  queueCount: number;
 }

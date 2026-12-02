@@ -122,13 +122,15 @@ describe('API handlers end-to-end with local store', () => {
     expect(pollData.messages).toHaveLength(1);
     expect(pollData.messages[0].id).toBe(created.id);
 
-    // 4. Config reflects printerOnline = true
+    // 4. Config reflects printerOnline = true and queueCount = 1
     const cfgRes = createMockRes();
     await configHandler(createMockReq({ method: 'GET' }), cfgRes.res);
     expect(cfgRes.statusCode).toBe(200);
-    expect(JSON.parse(cfgRes.body).printerOnline).toBe(true);
+    const cfg = JSON.parse(cfgRes.body);
+    expect(cfg.printerOnline).toBe(true);
+    expect(cfg.queueCount).toBe(1);
 
-    // 5. Ack marks message printed
+    // 5. Ack marks message printed and clears queueCount back to 0
     const ackRes = createMockRes();
     await ackHandler(
       createMockReq({
@@ -139,6 +141,10 @@ describe('API handlers end-to-end with local store', () => {
       ackRes.res,
     );
     expect(ackRes.statusCode).toBe(200);
+
+    const cfgAfterAck = createMockRes();
+    await configHandler(createMockReq({ method: 'GET' }), cfgAfterAck.res);
+    expect(JSON.parse(cfgAfterAck.body).queueCount).toBe(0);
 
     // 6. Message status endpoint returns printed
     const statusRes = createMockRes();

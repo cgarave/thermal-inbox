@@ -1,6 +1,8 @@
 const COLUMNS = 32;
 
 const pageTitleEl = document.getElementById('page-title');
+const queuePillEl = document.getElementById('queue-pill');
+const queueTextEl = document.getElementById('queue-text');
 const statusPillEl = document.getElementById('printer-status');
 const statusTextEl = document.getElementById('status-text');
 const formEl = document.getElementById('receipt-form');
@@ -19,8 +21,17 @@ const state = {
   maxNameLength: 40,
   printerOnline: false,
   printerPaused: false,
+  queueCount: 0,
   activePollTimer: null,
 };
+
+function renderQueuePill() {
+  if (!queuePillEl || !queueTextEl) return;
+  const count = Math.max(0, Number(state.queueCount) || 0);
+  queuePillEl.classList.toggle('queue-active', count > 0);
+  queuePillEl.classList.toggle('queue-empty', count === 0);
+  queueTextEl.textContent = `Queue: ${count}`;
+}
 
 function sanitizeForThermal(input, allowNewlines = true) {
   const normalized = input
@@ -177,11 +188,13 @@ async function fetchConfig() {
     state.maxNameLength = data.maxNameLength || 40;
     state.printerOnline = Boolean(data.printerOnline);
     state.printerPaused = Boolean(data.printerPaused);
+    state.queueCount = typeof data.queueCount === 'number' ? data.queueCount : 0;
 
     pageTitleEl.textContent = `Send an anonymous note to ${state.recipientName}`;
     document.title = `Note to ${state.recipientName} • Thermal Inbox`;
     messageInputEl.maxLength = state.maxMessageLength;
     nameInputEl.maxLength = state.maxNameLength;
+    renderQueuePill();
     renderPrinterStatus();
     renderPreview();
   } catch {
@@ -209,6 +222,9 @@ function pollMessageStatus(id) {
         if (data.status === 'printed') {
           clearInterval(state.activePollTimer);
           state.activePollTimer = null;
+          state.queueCount = Math.max(0, state.queueCount - 1);
+          renderQueuePill();
+          void fetchConfig();
           paperEl.classList.remove('feeding');
           void paperEl.offsetWidth;
           paperEl.classList.add('feeding');
@@ -270,6 +286,8 @@ formEl.addEventListener('submit', async (event) => {
 
     messageInputEl.value = '';
     nameInputEl.value = '';
+    state.queueCount += 1;
+    renderQueuePill();
     renderPreview();
 
     if (state.printerOnline && !state.printerPaused) {

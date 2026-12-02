@@ -21,6 +21,7 @@ export interface RateLimitResult {
 export interface MessageStore {
   enqueueMessage(msg: ReceiptMessage): Promise<void>;
   getMessage(id: string): Promise<ReceiptMessage | null>;
+  getQueueCount(): Promise<number>;
   peekQueue(limit?: number): Promise<ReceiptMessage[]>;
   ackMessage(id: string): Promise<ReceiptMessage | null>;
   heartbeat(paused: boolean): Promise<void>;
@@ -48,6 +49,11 @@ class UpstashStore implements MessageStore {
     const raw = await this.redis.get<string | ReceiptMessage>(`${MSG_KEY_PREFIX}${id}`);
     if (!raw) return null;
     return typeof raw === 'string' ? (JSON.parse(raw) as ReceiptMessage) : raw;
+  }
+
+  async getQueueCount(): Promise<number> {
+    const count = await this.redis.llen(QUEUE_KEY);
+    return Number(count) || 0;
   }
 
   async peekQueue(limit = 5): Promise<ReceiptMessage[]> {
@@ -187,6 +193,11 @@ class LocalFileStore implements MessageStore {
   async getMessage(id: string): Promise<ReceiptMessage | null> {
     const db = await this.readDb();
     return db.messages[id] ?? null;
+  }
+
+  async getQueueCount(): Promise<number> {
+    const db = await this.readDb();
+    return db.queue.filter((id) => db.messages[id]?.status === 'queued').length;
   }
 
   async peekQueue(limit = 5): Promise<ReceiptMessage[]> {

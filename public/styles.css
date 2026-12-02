@@ -63,6 +63,13 @@ h1 {
   letter-spacing: -0.02em;
 }
 
+.topbar-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 .status-pill {
   display: inline-flex;
   align-items: center;
@@ -74,6 +81,42 @@ h1 {
   border: 1px solid var(--border);
   background: var(--surface);
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.queue-pill {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.queue-pill.queue-active {
+  color: var(--paused);
+  background: var(--paused-bg);
+  border-color: #fde68a;
+}
+
+.queue-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--offline);
+}
+
+.queue-pill.queue-active .queue-dot {
+  background: currentColor;
+  animation: queue-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes queue-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
 }
 
 .status-dot {
