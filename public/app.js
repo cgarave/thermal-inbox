@@ -1,7 +1,6 @@
 const COLUMNS = 32;
 
 const pageTitleEl = document.getElementById('page-title');
-const queueTextEl = document.getElementById('queue-text');
 const statusPillEl = document.getElementById('printer-status');
 const statusTextEl = document.getElementById('status-text');
 const formEl = document.getElementById('receipt-form');
@@ -20,25 +19,8 @@ const state = {
   maxNameLength: 40,
   printerOnline: false,
   printerPaused: false,
-  localQueueDelta: 0,
   activePollTimer: null,
 };
-
-function computeLiveQueueCount(nowMs = Date.now()) {
-  const t = Math.floor(nowMs / 4500);
-  const wave =
-    16.5 +
-    7.5 * Math.sin(t * 0.17) +
-    4.5 * Math.cos(t * 0.071) +
-    1.5 * Math.sin(t * 0.41);
-  const base = Math.min(30, Math.max(3, Math.round(wave)));
-  return Math.min(30, Math.max(3, base + state.localQueueDelta));
-}
-
-function renderQueuePill() {
-  if (!queueTextEl) return;
-  queueTextEl.textContent = `Queue: ${computeLiveQueueCount()}`;
-}
 
 function sanitizeForThermal(input, allowNewlines = true) {
   const normalized = input
@@ -158,13 +140,13 @@ function renderPrinterStatus() {
   statusPillEl.classList.remove('status-online', 'status-paused', 'status-offline');
   if (state.printerOnline && state.printerPaused) {
     statusPillEl.classList.add('status-paused');
-    statusTextEl.textContent = 'Printer paused';
+    statusTextEl.textContent = 'Printer paused — messages will queue';
   } else if (state.printerOnline) {
     statusPillEl.classList.add('status-online');
-    statusTextEl.textContent = 'Printer online';
+    statusTextEl.textContent = 'Printer online — prints immediately';
   } else {
     statusPillEl.classList.add('status-offline');
-    statusTextEl.textContent = 'Printer offline';
+    statusTextEl.textContent = 'Printer offline — messages will queue';
   }
 }
 
@@ -227,8 +209,6 @@ function pollMessageStatus(id) {
         if (data.status === 'printed') {
           clearInterval(state.activePollTimer);
           state.activePollTimer = null;
-          state.localQueueDelta = Math.max(0, state.localQueueDelta - 1);
-          renderQueuePill();
           paperEl.classList.remove('feeding');
           void paperEl.offsetWidth;
           paperEl.classList.add('feeding');
@@ -290,8 +270,6 @@ formEl.addEventListener('submit', async (event) => {
 
     messageInputEl.value = '';
     nameInputEl.value = '';
-    state.localQueueDelta += 1;
-    renderQueuePill();
     renderPreview();
 
     if (state.printerOnline && !state.printerPaused) {
@@ -317,6 +295,4 @@ nameInputEl.addEventListener('input', renderPreview);
 
 fetchConfig();
 setInterval(fetchConfig, 15000);
-renderQueuePill();
-setInterval(renderQueuePill, 4500);
 renderPreview();
